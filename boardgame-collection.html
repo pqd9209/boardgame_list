@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>규동의 보드게임 컬렉션</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0f0f11;--surface:#1a1a1f;--surface2:#232328;--surface3:#2a2a30;
+  --border:rgba(255,255,255,.07);--border2:rgba(255,255,255,.13);
+  --text:#e8e8ee;--muted:#888896;--dim:#555560;
+  --accent:#7c6af7;--accent2:#b09ff8;--accent-dim:rgba(124,106,247,.12);
+  --green:#4ade80;--green-bg:rgba(74,222,128,.1);
+  --blue:#60a5fa;--blue-bg:rgba(96,165,250,.1);
+  --amber:#fbbf24;--amber-bg:rgba(251,191,36,.1);
+  --orange:#fb923c;--orange-bg:rgba(251,146,60,.1);
+  --red:#f87171;--red-bg:rgba(248,113,113,.1);
+  --font:'Noto Sans KR',sans-serif;--mono:'DM Mono',monospace;
+  --r:10px;--rl:16px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;line-height:1.6}
+
+header{position:sticky;top:0;z-index:100;background:rgba(15,15,17,.93);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 1.5rem}
+.hi{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:1.25rem;height:60px}
+.logo{font-family:var(--mono);font-size:15px;font-weight:500;color:var(--accent2);letter-spacing:-.02em;white-space:nowrap;flex-shrink:0}
+.logo span{color:var(--dim);font-weight:400}
+.sw{flex:1;position:relative;max-width:320px}
+.sw svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--dim);pointer-events:none}
+#search{width:100%;height:36px;background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);padding:0 12px 0 34px;font-family:var(--font);font-size:13px;color:var(--text);outline:none;transition:border-color .15s}
+#search::placeholder{color:var(--dim)}
+#search:focus{border-color:var(--accent)}
+.hs{display:flex;gap:1.1rem;margin-left:auto;flex-shrink:0}
+.hst{text-align:right;display:flex;flex-direction:column;align-items:flex-end}
+.hst-n{font-family:var(--mono);font-size:17px;font-weight:500;color:var(--accent2);line-height:1}
+.hst-l{font-size:10px;color:var(--muted);margin-top:2px;letter-spacing:.04em}
+
+main{max-width:1200px;margin:0 auto;padding:1.25rem 1.5rem}
+
+.fb{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:1.1rem;align-items:center}
+.fg{display:flex;flex-wrap:wrap;gap:5px}
+.fl{font-size:10px;color:var(--dim);letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center;margin-right:2px}
+.chip{height:28px;padding:0 11px;border-radius:20px;font-size:12px;font-family:var(--font);cursor:pointer;border:1px solid var(--border2);background:var(--surface);color:var(--muted);transition:all .15s;white-space:nowrap}
+.chip:hover{border-color:var(--accent);color:var(--accent2)}
+.chip.active{background:var(--accent-dim);border-color:var(--accent);color:var(--accent2)}
+.ss{height:28px;padding:0 22px 0 10px;border-radius:20px;font-size:12px;font-family:var(--font);border:1px solid var(--border2);background:var(--surface);color:var(--muted);cursor:pointer;outline:none;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%23888896' d='M0 0l5 6 5-6z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 7px center}
+.dv{width:1px;height:18px;background:var(--border);flex-shrink:0}
+.rc{font-size:12px;color:var(--dim);font-family:var(--mono);margin-left:auto}
+
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:1rem}
+.li{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)}
+.ld{width:7px;height:7px;border-radius:50%}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;cursor:pointer;transition:border-color .15s,transform .12s;position:relative}
+.card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.played-dot{position:absolute;top:10px;right:10px;width:8px;height:8px;border-radius:50%;background:var(--green);opacity:0;z-index:2;transition:opacity .2s}
+.card.played .played-dot{opacity:1}
+.cs{height:3px}
+.w1 .cs{background:var(--green)}.w2 .cs{background:var(--blue)}
+.w3 .cs{background:var(--amber)}.w4 .cs{background:var(--orange)}.w5 .cs{background:var(--red)}
+
+
+.cbody{padding:12px 14px}
+.ct{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:9px}
+.cn{font-size:13.5px;font-weight:500;color:var(--text);line-height:1.3;flex:1}
+.wp{flex-shrink:0;display:flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:11px;font-family:var(--mono);font-weight:500}
+.w1 .wp{background:var(--green-bg);color:var(--green)}.w2 .wp{background:var(--blue-bg);color:var(--blue)}
+.w3 .wp{background:var(--amber-bg);color:var(--amber)}.w4 .wp{background:var(--orange-bg);color:var(--orange)}.w5 .wp{background:var(--red-bg);color:var(--red)}
+.dots{display:flex;gap:3px;align-items:center}
+.dot{width:5px;height:5px;border-radius:50%;opacity:.22}
+.dot.on{opacity:1}
+.w1 .dot{background:var(--green)}.w2 .dot{background:var(--blue)}
+.w3 .dot{background:var(--amber)}.w4 .dot{background:var(--orange)}.w5 .dot{background:var(--red)}
+.ci{display:flex;flex-wrap:wrap;gap:5px}
+.ic{display:flex;align-items:center;gap:3px;font-size:11px;color:var(--muted);background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:5px;padding:2px 7px}
+.ic.best{color:var(--accent2);background:var(--accent-dim);border-color:rgba(124,106,247,.2)}
+.empty{grid-column:1/-1;text-align:center;padding:3rem 2rem;color:var(--muted);font-size:14px}
+
+.ov{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:1rem}
+.ov.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:20px;width:100%;max-width:560px;max-height:92vh;overflow-y:auto;animation:su .2s ease}
+@keyframes su{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.mstripe{height:4px;border-radius:20px 20px 0 0}
+.mstripe.w1{background:var(--green)}.mstripe.w2{background:var(--blue)}
+.mstripe.w3{background:var(--amber)}.mstripe.w4{background:var(--orange)}.mstripe.w5{background:var(--red)}
+
+
+.mbody{padding:20px 24px 26px}
+.mh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:16px}
+.mt{font-size:19px;font-weight:700;color:var(--text);line-height:1.3}
+.mc{width:30px;height:30px;border-radius:50%;border:1px solid var(--border2);background:var(--surface2);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--muted);transition:all .15s;flex-shrink:0}
+.mc:hover{background:var(--surface3);color:var(--text)}
+.mst{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:18px}
+.ms2{background:var(--surface2);border-radius:9px;padding:9px 6px;text-align:center}
+.ms2-v{font-family:var(--mono);font-size:14px;font-weight:500;color:var(--text)}
+.ms2-l{font-size:10px;color:var(--muted);margin-top:3px;letter-spacing:.04em}
+.wv.w1{color:var(--green)}.wv.w2{color:var(--blue)}.wv.w3{color:var(--amber)}.wv.w4{color:var(--orange)}.wv.w5{color:var(--red)}
+.mdesc-wrap{background:var(--surface2);border:1px solid var(--border);border-radius:11px;padding:14px 16px;margin-bottom:14px}
+.mdesc-lbl{font-size:10px;color:var(--dim);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+.mdesc{font-size:13px;color:var(--muted);line-height:1.8}
+.prec{background:var(--surface2);border:1px solid var(--border);border-radius:11px;padding:14px 16px}
+.prec-lbl{font-size:10px;color:var(--dim);letter-spacing:.06em;text-transform:uppercase;margin-bottom:12px}
+.prec-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.prec-row:last-child{margin-bottom:0}
+.toggle{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+.toggle input{display:none}
+.tbox{width:38px;height:22px;border-radius:11px;background:var(--surface3);border:1px solid var(--border2);position:relative;transition:all .2s;flex-shrink:0}
+.tbox::after{content:'';position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--dim);transition:all .2s}
+.toggle input:checked~.tbox{background:var(--accent-dim);border-color:var(--accent)}
+.toggle input:checked~.tbox::after{transform:translateX(16px);background:var(--accent2)}
+.tl{font-size:13px;color:var(--muted)}
+.toggle input:checked~.tbox~.tl{color:var(--text)}
+.wi{flex:1;background:var(--surface3);border:1px solid var(--border2);border-radius:7px;height:32px;padding:0 10px;font-family:var(--font);font-size:12px;color:var(--text);outline:none;transition:border-color .15s}
+.wi::placeholder{color:var(--dim)}
+.wi:focus{border-color:var(--accent)}
+.sbtn{height:32px;padding:0 14px;border-radius:7px;border:1px solid var(--accent);background:var(--accent-dim);color:var(--accent2);font-family:var(--font);font-size:12px;cursor:pointer;transition:all .15s;white-space:nowrap}
+.sbtn:hover{background:var(--accent);color:#fff}
+.sok{font-size:11px;color:var(--green);margin-left:4px;opacity:0;transition:opacity .3s}
+.sok.show{opacity:1}
+
+@media(max-width:700px){
+  .hs{display:none}.logo{font-size:13px}.grid{grid-template-columns:1fr}main{padding:1rem}
+  .mst{grid-template-columns:repeat(2,1fr)}.mbody{padding:16px 16px 20px}.mimg-wrap{height:180px}
+}
+@media(max-width:480px){.hi{gap:.8rem}.sw{max-width:100%}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hi">
+    <div class="logo">규동<span>/</span>보드게임</div>
+    <div class="sw">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input type="text" id="search" placeholder="게임 이름 검색...">
+    </div>
+    <div class="hs">
+      <div class="hst"><div class="hst-n" id="s-total">0</div><div class="hst-l">전체</div></div>
+      <div class="hst"><div class="hst-n" id="s-show">0</div><div class="hst-l">표시</div></div>
+      <div class="hst"><div class="hst-n" id="s-played">0</div><div class="hst-l">플레이함</div></div>
+      <div class="hst"><div class="hst-n" id="s-avgw">—</div><div class="hst-l">평균 웨이트</div></div>
+    </div>
+  </div>
+</header>
+<main>
+  <div class="fb">
+    <div class="fg" id="wc">
+      <span class="fl">난이도</span>
+      <button class="chip active" data-w="">전체</button>
+      <button class="chip" data-w="1">입문</button>
+      <button class="chip" data-w="2">가벼움</button>
+      <button class="chip" data-w="3">중간</button>
+      <button class="chip" data-w="4">어려움</button>
+    </div>
+    <div class="dv"></div>
+    <div class="fg" id="pc">
+      <span class="fl">인원</span>
+      <button class="chip active" data-p="">전체</button>
+      <button class="chip" data-p="2">2인</button>
+      <button class="chip" data-p="3">3인</button>
+      <button class="chip" data-p="4">4인</button>
+      <button class="chip" data-p="5">5인</button>
+      <button class="chip" data-p="6">6인</button>
+      <button class="chip" data-p="7">7인</button>
+      <button class="chip" data-p="8">8인</button>
+      <button class="chip" data-p="9">9인+</button>
+    </div>
+    <div class="dv"></div>
+    <div class="fg" id="xc">
+      <span class="fl">플레이</span>
+      <button class="chip active" data-x="">전체</button>
+      <button class="chip" data-x="played">해봤음</button>
+      <button class="chip" data-x="unplayed">안해봤음</button>
+    </div>
+    <div class="dv"></div>
+    <select class="ss" id="sort">
+      <option value="name">이름순</option>
+      <option value="w_asc">난이도 낮은순</option>
+      <option value="w_desc">난이도 높은순</option>
+      <option value="min_asc">최소인원 적은순</option>
+      <option value="max_desc">최대인원 많은순</option>
+      <option value="t_asc">시간 짧은순</option>
+    </select>
+    <div class="rc" id="rc"></div>
+  </div>
+  <div class="legend">
+    <div class="li"><div class="ld" style="background:var(--green)"></div>입문(1점대)</div>
+    <div class="li"><div class="ld" style="background:var(--blue)"></div>가벼움(2점대)</div>
+    <div class="li"><div class="ld" style="background:var(--amber)"></div>중간(3점대)</div>
+    <div class="li"><div class="ld" style="background:var(--orange)"></div>어려움(4점대)</div>
+    <div class="li"><div class="ld" style="background:var(--red)"></div>헤비(5점대)</div>
+    <div class="li" style="margin-left:6px"><div class="ld" style="background:var(--green);box-shadow:0 0 0 2px rgba(74,222,128,.25)"></div>플레이 완료</div>
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
+<div class="ov" id="ov">
+  <div class="modal">
+    <div class="mstripe" id="m-stripe"></div>
+    <div class="mbody">
+      <div class="mh">
+        <div class="mt" id="m-title"></div>
+        <button class="mc" id="m-close">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="mst" id="m-stats"></div>
+      <div class="mdesc-wrap">
+        <div class="mdesc-lbl">게임 소개</div>
+        <div class="mdesc" id="m-desc"></div>
+      </div>
+      <div class="prec">
+        <div class="prec-lbl">나의 플레이 기록</div>
+        <div class="prec-row">
+          <label class="toggle">
+            <input type="checkbox" id="r-played">
+            <div class="tbox"></div>
+            <span class="tl">해봤음</span>
+          </label>
+        </div>
+        <div class="prec-row" style="gap:8px">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--dim)" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <input class="wi" type="text" id="r-with" placeholder="같이 한 사람 (예: 아내, 친구들)">
+          <button class="sbtn" id="r-save">저장</button>
+          <span class="sok" id="r-ok">✓ 저장됨</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+
+const GAMES = [
+  {name:"밀리메모리",min:2,max:8,best:"4",weight:1.1,time:15,
+   desc:"귀엽고 다양한 동물 그림들을 기억해 짝을 맞추는 메모리 게임입니다. 뒤집힌 카드를 기억하고 빠르게 쌍을 찾아내는 집중력 싸움으로, 가족 모두가 함께 즐길 수 있는 파티용 입문 게임입니다."},
+  {name:"살아남아라 포션 파티",min:2,max:6,best:"4",weight:1.3,time:15,
+   desc:"마법사들이 파티에서 실험 포션을 나눠 마시는 파티 게임으로, 주사위를 굴려 독 포션을 다른 플레이어에게 떠넘기는 '독배 돌리기'가 핵심입니다. 짧은 플레이 타임과 강렬한 눈치 싸움이 특징입니다."},
+  {name:"퀵샷 서바이벌",min:2,max:6,best:"4",weight:1.1,time:10,
+   desc:"빠른 반응 속도와 순발력을 겨루는 액션 반응 게임입니다. 신호에 맞춰 재빠르게 카드를 잡아야 하며, 짧고 강렬한 판이 연속으로 이어집니다."},
+  {name:"할리갈리 딜럭스",min:2,max:6,best:"4",weight:1.1,time:15,
+   desc:"과일 카드를 뒤집으며 특정 조건이 되는 순간 종을 치는 반응 속도 게임입니다. 딜럭스판에는 추가 규칙이 포함되어 더욱 다양한 상황이 연출되며, 남녀노소 누구나 즐길 수 있는 클래식입니다."},
+  {name:"젝스님트 황소남작",min:2,max:10,best:"5",weight:1.5,time:45,
+   desc:"동시에 카드를 내고 낮은 숫자부터 줄에 배치하는 수 배치 게임의 고전입니다. 황소 머리 카드를 받지 않으려는 눈치 싸움이 치열하며, 최대 10인까지 대규모로 즐길 수 있습니다."},
+  {name:"힛스터",min:2,max:6,best:"4",weight:1.2,time:20,
+   desc:"제시된 단서를 보고 어떤 연도의 사건이나 노래인지 맞히는 추측 게임입니다. 상식과 감각을 동원해 연대를 추론하는 재미가 있으며, 다양한 세대가 함께하면 더욱 흥미롭습니다."},
+  {name:"마음의 실타래",min:3,max:6,best:"4",weight:1.4,time:30,
+   desc:"한 명이 실을 이용해 단어 간의 연관성을 표현하면 나머지 플레이어가 의도를 맞히는 협력 추측 게임입니다. 언어 없이 공간적 배치로만 힌트를 주는 독특한 메커니즘이 매번 창의적인 소통을 이끌어냅니다."},
+  {name:"스트라이크",min:2,max:5,best:"4",weight:1.1,time:20,
+   desc:"주사위를 링 안에 던져 같은 숫자를 모으거나 링 밖으로 밀어내는 다이스 덱스테리티 게임입니다. 던지는 손맛과 예측 불가능한 결과가 핵심 재미이며, 간단한 규칙으로 누구나 즐길 수 있습니다."},
+  {name:"도블 포켓몬",min:2,max:8,best:"4",weight:1.0,time:15,
+   desc:"어떤 두 카드를 골라도 반드시 하나의 공통 심볼이 있는 수학적 설계의 반응 속도 게임입니다. 포켓몬 테마로 꾸며져 아이들에게 더욱 친숙하며, 여러 미니게임 방식으로 다양하게 즐길 수 있습니다."},
+  {name:"저스트 원",min:3,max:7,best:"5",weight:1.1,time:20,
+   desc:"한 사람이 단어를 맞히도록 나머지 모두가 힌트를 동시에 적는 협력 단어 게임입니다. 겹치는 힌트는 삭제되기 때문에 독창적인 단서를 고민하는 과정이 핵심 재미입니다. 2019년 SDJ 올해의 게임상 수상작입니다."},
+  {name:"텔레스트레이션",min:4,max:8,best:"6",weight:1.1,time:30,
+   desc:"그림 그리기와 단어 맞히기가 번갈아 반복되며 내용이 점점 엉뚱하게 바뀌는 전달 게임입니다. 처음 제시어가 마지막에 어떻게 변했는지 공개하는 순간의 폭소가 진짜 재미입니다."},
+  {name:"가지각새",min:2,max:5,best:"4",weight:1.2,time:25,
+   desc:"다양한 새 그림 카드를 보며 빠르게 지정된 특징을 찾아 외치는 반응 게임입니다. 시각적 집중력과 순발력을 요구하며, 귀엽고 아름다운 새 일러스트가 게임의 분위기를 더합니다."},
+  {name:"챠오챠오",min:2,max:5,best:"4",weight:1.3,time:30,
+   desc:"다리를 건너는 주사위 블러핑 게임으로, 주사위 결과를 다른 플레이어에게 거짓말하거나 진실을 말할 수 있습니다. 언제 도전하고 언제 믿을지 판단하는 심리전이 이 게임의 묘미입니다."},
+  {name:"딕싯 디즈니 기념판",min:3,max:6,best:"5",weight:1.2,time:30,
+   desc:"몽환적인 삽화 카드를 보고 이야기꾼이 단서를 제시하면, 나머지 플레이어가 해당 카드를 찾는 상상력 게임입니다. 디즈니 기념판은 클래식 디즈니 캐릭터들로 꾸며져 더욱 따뜻한 분위기를 자아냅니다."},
+  {name:"러브레터",min:2,max:6,best:"4",weight:1.2,time:20,
+   desc:"단 16장의 카드로 구성된 심플한 추리 제거 게임입니다. 매 턴 한 장을 내며 상대방의 카드를 추리하고 탈락시키는 과정이 치열하며, 극도로 압축된 규칙 속에서 깊은 전략이 펼쳐집니다."},
+  {name:"바퀴벌레 포커 로얄",min:2,max:6,best:"5",weight:1.4,time:20,
+   desc:"혐오스러운 벌레 카드를 다른 플레이어에게 떠넘기는 블러핑 게임입니다. 카드를 뒤집어 내밀며 진실인지 거짓인지 맞히는 눈치 싸움이 핵심이며, 심리전의 재미가 탁월합니다."},
+  {name:"독수리 눈치싸움",min:2,max:5,best:"3",weight:1.2,time:20,
+   desc:"독수리 카드를 활용한 눈치 게임으로, 타이밍을 잡아 카드를 내는 동시 선택 메커니즘이 특징입니다. 짧은 라운드가 반복되며 매번 짜릿한 순간을 만들어냅니다."},
+  {name:"라스베가스",min:2,max:5,best:"4",weight:1.4,time:30,
+   desc:"카지노 테이블에 주사위를 던져 돈을 차지하는 다이스 배치 게임입니다. 같은 숫자끼리 테이블을 차지하며 최다 주사위 플레이어가 돈을 가져가는 규칙 덕에 박진감 넘치는 역전이 자주 발생합니다."},
+  {name:"요트 다이스",min:2,max:5,best:"4",weight:1.1,time:30,
+   desc:"5개의 주사위를 세 번까지 굴려 특정 조합을 완성하는 주사위 게임의 고전입니다. 풀 하우스, 스트레이트, 요트 등 조합에 따라 점수를 채워가는 방식으로 누구나 쉽게 이해할 수 있습니다."},
+  {name:"페루도",min:2,max:6,best:"5",weight:1.6,time:30,
+   desc:"모두가 컵으로 주사위를 가린 채 전체 테이블의 특정 숫자 개수를 입찰하는 블러핑 주사위 게임입니다. 자신의 주사위만 보며 대담한 허풍을 치거나 상대의 허풍을 폭로하는 심리전이 핵심입니다."},
+  {name:"장난꾸러기 호박벌",min:2,max:4,best:"3",weight:1.3,time:20,
+   desc:"호박벌 캐릭터를 활용한 경쾌한 파티 게임으로, 빠른 판단력과 반응 속도를 겨룹니다. 아이와 어른이 함께 즐기기 좋은 가족 게임입니다."},
+  {name:"젝스님트 30주년 기념판",min:2,max:10,best:"5",weight:1.5,time:45,
+   desc:"젝스님트(6 Nimmt!)의 30주년 기념 에디션으로, 황소 머리 카드를 받지 않도록 줄 배치를 계산하는 카드 게임입니다. 기념판에는 특별 구성물과 추가 규칙이 포함되어 더욱 풍성한 경험을 제공합니다."},
+  {name:"레디 셋 벳",min:2,max:9,best:"6",weight:1.3,time:30,
+   desc:"동물 경주를 테마로 한 실시간 베팅 게임입니다. 진행자가 주사위를 굴려 동물의 순위가 실시간으로 바뀌는 동안 베팅 칩을 배치하며, 많은 인원이 동시에 함께할 수 있는 파티 게임입니다."},
+  {name:"밀러스 할로우의 늑대인간",min:8,max:18,best:"10",weight:1.4,time:30,
+   desc:"클래식 마피아 게임의 세련된 버전으로, 마을 주민들이 늑대인간을 찾아 처형하는 정보 추리 게임입니다. 다양한 역할 카드가 매 판 다른 긴장감을 만들어내며, 대규모 파티에 최적화되어 있습니다."},
+  {name:"스파이시",min:2,max:6,best:"4",weight:1.6,time:20,
+   desc:"매운 음식 카드로 진행되는 블러핑 카드 게임입니다. 핫소스, 청양고추, 하바네로 등 단계별 카드를 내며 속이거나 도전하는 구조로, 간결한 규칙 속에 강렬한 심리전이 펼쳐집니다."},
+  {name:"사보타지",min:3,max:10,best:"7",weight:1.8,time:30,
+   desc:"광부 역할을 맡아 금광까지 터널을 이어가는 협력·배신 게임입니다. 일부 플레이어는 방해꾼으로서 몰래 길을 막아야 하며, 누가 방해꾼인지 밝혀내는 추리와 심리전이 매력입니다."},
+  {name:"김밥 요리사",min:2,max:4,best:"3",weight:1.5,time:30,
+   desc:"한국 김밥 재료를 모아 완성하는 세트 수집 카드 게임입니다. 귀여운 일러스트와 친숙한 음식 테마로 가볍게 즐길 수 있으며, 상대방 재료를 가로채는 적당한 경쟁이 재미를 더합니다."},
+  {name:"라비린스 디즈니 기념판",min:2,max:4,best:"3",weight:1.5,time:20,
+   desc:"미로 타일을 밀어 경로를 만들고 목표 아이템을 수집하는 이동 경로 게임입니다. 디즈니 기념판은 사랑받는 디즈니 캐릭터들로 꾸며져 있으며, 타일이 움직일 때마다 미로가 변하는 역동성이 특징입니다."},
+  {name:"마라케시",min:2,max:4,best:"4",weight:1.5,time:45,
+   desc:"모로코 마라케시의 시장을 배경으로 카펫을 깔아 영역을 넓히는 전략 게임입니다. 상인 아세함을 이동시키고 카펫을 배치하며 상대 카펫 위를 밟으면 통행료를 받는 직관적인 메커니즘이 특징입니다."},
+  {name:"자이푸르",min:2,max:2,best:"2",weight:1.7,time:30,
+   desc:"인도 자이푸르의 상인을 테마로 한 2인 전용 교역 게임입니다. 카드를 교환하거나 사고팔아 가장 많은 루피를 버는 사람이 이기며, 단순한 규칙 속에 높은 긴장감과 전략적 깊이를 갖춘 명작입니다."},
+  {name:"로스트 시티",min:2,max:2,best:"2",weight:1.8,time:30,
+   desc:"탐험 원정대를 꾸려 5가지 탐험지에 카드를 내며 점수를 쌓는 2인 전용 카드 게임입니다. 투자(핸드셰이크 카드)를 먼저 하면 위험이 커지는 도박적 요소가 있어 매 선택이 긴장감을 만들어냅니다."},
+  {name:"다빈치 코드",min:2,max:4,best:"4",weight:1.4,time:30,
+   desc:"숫자 타일을 순서대로 세워두고 힌트를 통해 상대방의 타일 숫자를 추리하는 논리 게임입니다. 블랙과 화이트 타일이 섞여 있어 색상 고려도 필요하며, 매 추리가 짜릿한 두뇌 싸움으로 이어집니다."},
+  {name:"레이블 레전드",min:2,max:6,best:"4",weight:1.5,time:20,
+   desc:"다양한 브랜드 라벨을 보고 제품이나 회사를 맞히는 상식 파티 게임입니다. 평소 무심코 지나친 로고와 디자인에 얼마나 주의를 기울였는지 테스트받는 유쾌한 게임입니다."},
+  {name:"카멜업",min:2,max:8,best:"5",weight:1.6,time:30,
+   desc:"피라미드 안의 주사위를 뽑아 낙타를 이동시키고, 그 결과에 베팅하는 레이스 게임입니다. 낙타끼리 올라타면 함께 이동하는 규칙이 예측 불가능한 역전 드라마를 만들어냅니다. 2014년 SDJ 수상작입니다."},
+  {name:"갱스터",min:3,max:5,best:"4",weight:1.5,time:45,
+   desc:"1920년대 갱스터를 테마로 한 지역 쟁탈 카드 게임입니다. 각 지역에 영향력을 행사하며 가장 큰 세력을 구축하는 것이 목표이며, 적당한 상호작용과 전략이 어우러진 게임입니다."},
+  {name:"뱅!",min:4,max:7,best:"5",weight:1.8,time:60,
+   desc:"서부 시대를 배경으로 보안관, 부관, 무법자, 배신자 등 비밀 역할을 맡아 싸우는 정체 숨기기 게임입니다. 거리 개념에 따른 사격 메커니즘이 독특하며, 누가 어느 팀인지 모르는 채 진행되는 긴장감이 매력입니다."},
+  {name:"도르프로만틱",min:1,max:6,best:"1",weight:1.5,time:30,
+   desc:"육각형 타일을 이어 붙여 아름다운 마을 풍경을 만드는 협력 타일 배치 게임입니다. 목표 카드에 제시된 조건을 달성하며 점수를 쌓는 방식으로, 혼자서도 조용하게 즐기기 좋은 힐링 게임입니다. 2023년 SDJ 수상작입니다."},
+  {name:"세트",min:1,max:20,best:"5",weight:1.5,time:30,
+   desc:"카드의 모양, 색상, 개수, 음영 네 가지 속성이 모두 같거나 모두 다른 세 장의 조합 '세트'를 누구보다 빠르게 발견하는 실시간 관찰 게임입니다. 수학적 원리에 기반하여 뇌를 자극하는 독특한 퍼즐입니다."},
+  {name:"보난자",min:2,max:7,best:"5",weight:1.9,time:45,
+   desc:"콩 밭에 같은 종류의 콩 카드를 심어 수확하는 교역 카드 게임입니다. 원하는 카드를 얻기 위해 다른 플레이어와 적극적으로 협상하고 교환하는 과정이 게임의 핵심이며, 코믹한 콩 그림들이 유머를 더합니다."},
+  {name:"루미큐브",min:2,max:4,best:"4",weight:1.7,time:60,
+   desc:"숫자 타일을 세트나 런으로 조합해 테이블에 내려놓는 타일 배치 게임의 고전입니다. 기존에 놓인 조합을 재배열해 자신의 타일을 추가할 수 있는 '조작' 메커니즘이 전략적 깊이를 더합니다."},
+  {name:"레지스탕스: 아발론",min:5,max:10,best:"7",weight:2.0,time:30,
+   desc:"아서왕 전설을 배경으로 선한 기사와 악한 모드레드의 스파이들이 숨겨진 정체를 감추며 임무를 성공·방해하는 사회 추리 게임입니다. 멀린, 퍼시발 등 특수 역할이 복잡한 정보 추리를 즐길 수 있게 합니다."},
+  {name:"아줄",min:2,max:4,best:"2-4",weight:1.8,time:45,
+   desc:"포르투갈 궁전의 아줄레주 타일을 모아 벽을 장식하는 추상 전략 게임입니다. 타일 드래프팅과 배치의 단순한 규칙 속에 높은 전략적 밀도가 있으며, 아름다운 타일 구성이 시각적으로도 매력적입니다. 2018년 SDJ 수상작입니다."},
+  {name:"스플렌더",min:2,max:4,best:"3",weight:1.7,time:30,
+   desc:"보석 토큰을 모아 개발 카드를 구입하고 엔진을 구축하는 경제 전략 게임입니다. 턴마다 간결한 세 가지 행동 중 하나를 선택하는 단순한 구조이지만, 15점에 도달하는 치열한 경쟁이 펼쳐집니다."},
+  {name:"커피러시",min:2,max:4,best:"3",weight:1.7,time:45,
+   desc:"카페를 운영하며 레시피에 맞는 음료를 만들어 납품하는 엔진 빌딩 카드 게임입니다. 재료를 모으고 업그레이드하며 효율적인 생산 흐름을 만드는 과정이 즐거우며, 아기자기한 카페 분위기가 매력입니다."},
+  {name:"스플렌더 마블",min:2,max:4,best:"3",weight:1.7,time:30,
+   desc:"스플렌더의 마블 버전으로, 보석 대신 마블 히어로 카드와 인피니티 스톤으로 구성됩니다. 인피니티 건틀렛을 완성하는 목표가 추가되어 원작에서 진화된 흥미로운 변주를 제공합니다."},
+  {name:"캐스캐디아",min:1,max:4,best:"2",weight:1.8,time:45,
+   desc:"북아메리카 태평양 연안의 생태계를 테마로 지형 타일과 야생동물 토큰을 배치하는 타일 드래프팅 게임입니다. 각 동물의 점수 조건이 매판 달라져 높은 재플레이성을 자랑하며, 자연의 아름다움을 담은 일러스트도 매력입니다."},
+  {name:"스플렌더: 포켓몬",min:2,max:4,best:"3",weight:1.7,time:30,
+   desc:"스플렌더의 포켓몬 테마 버전으로, 포켓몬을 잡아 포켓덱스를 완성해 나가는 방식으로 진행됩니다. 친숙한 포켓몬 캐릭터들이 스플렌더의 엔진 빌딩 메커니즘과 결합해 새로운 즐거움을 선사합니다."},
+  {name:"카르카손",min:2,max:5,best:"2",weight:1.8,time:45,
+   desc:"타일을 뽑아 도시, 도로, 수도원, 초원을 이어가며 밀플(추종자)로 영역을 차지하는 타일 배치 게임의 고전입니다. 타일이 놓일 때마다 점수가 달라지는 역동적 전략과 단순한 규칙의 조화가 명작의 비결입니다."},
+  {name:"에메랄드 스컬",min:2,max:6,best:"4",weight:2.0,time:60,
+   desc:"해적 선장들이 에메랄드를 걸고 해상 경매를 벌이는 경매·협상 게임입니다. 에메랄드의 가치를 조작하고 최종 판매 시 가장 많은 금화를 버는 플레이어가 승리합니다."},
+  {name:"스페이스 크루",min:2,max:5,best:"4",weight:2.1,time:30,
+   desc:"우주 탐험대가 임무를 완수하기 위해 카드를 내며 트릭을 따는 협력 트릭 테이킹 게임입니다. 소통이 제한된 상태에서 암묵적으로 임무를 달성해야 하며, 점점 어려워지는 임무가 도전 욕구를 자극합니다."},
+  {name:"봄버스터즈",min:2,max:4,best:"3",weight:1.9,time:30,
+   desc:"폭탄 해제를 테마로 한 협력 퍼즐 게임입니다. 제한된 정보를 교환하며 팀원과 협력해 폭탄을 해제하는 과정이 긴장감 넘치며, 짧은 시간 안에 몰입감 높은 경험을 제공합니다."},
+  {name:"하모니즈",min:1,max:4,best:"2-4",weight:1.7,time:30,
+   desc:"동물들에게 어울리는 자연 환경 타일을 배치하는 타일 배치 엔진 빌딩 게임입니다. 각 동물의 선호 서식지를 파악하고 최적의 배치를 구성하는 퍼즐적인 재미와 아름다운 일러스트가 조화롭습니다."},
+  {name:"커피러시: 케이크 타임",min:2,max:4,best:"3",weight:1.7,time:45,
+   desc:"커피러시의 확장 혹은 독립 게임으로, 케이크와 디저트 메뉴를 추가해 카페 경영의 재미를 더욱 풍성하게 합니다. 새로운 레시피와 재료 카드가 전략의 폭을 넓혀줍니다."},
+  {name:"스카이 팀",min:2,max:2,best:"2",weight:2.0,time:15,
+   desc:"기장과 부기장이 되어 주사위를 배치하며 비행기를 안전하게 착륙시키는 2인 전용 협력 게임입니다. 소통이 철저히 제한된 상태에서 주사위 숫자를 맞춰 착륙을 성공시키는 짜릿한 긴장감이 매력입니다. 2024년 SDJ 수상작입니다."},
+  {name:"히트: 질주의 열기",min:2,max:6,best:"4",weight:1.9,time:60,
+   desc:"F1 레이싱을 테마로 카드를 내어 속도를 결정하는 레이싱 전략 게임입니다. 기어를 올리고 내리며 코너를 돌고 피트 스톱을 결정하는 관리 메커니즘이 실제 레이싱의 전략적 요소를 잘 구현합니다."},
+  {name:"7원더스 대결",min:2,max:2,best:"2",weight:2.3,time:30,
+   desc:"7원더스의 2인 전용 버전으로, 고대 문명을 발전시키며 군사력, 과학, 문화로 상대를 제압하는 카드 드래프팅 게임입니다. 세 가지 승리 조건과 밀도 높은 전략으로 2인 게임 최고의 명작 중 하나로 꼽힙니다."},
+  {name:"카탄의 개척자",min:3,max:4,best:"4",weight:2.3,time:90,
+   desc:"섬을 개척하며 도로, 마을, 도시를 건설해 10점을 먼저 달성하는 협상·자원 관리 게임의 전설입니다. 주사위 결과에 따라 자원을 얻고 교역과 협상으로 필요한 자원을 확보하는 메커니즘이 보드게임 입문의 교과서입니다."},
+  {name:"티츄: 블랙",min:4,max:4,best:"4",weight:2.0,time:60,
+   desc:"중국 카드 게임 빅2에서 파생된 2팀 4인 협력 트릭 테이킹 게임입니다. 팀원과 협력하며 카드를 먼저 내는 것을 목표로 하고, 티츄 또는 그랜드 티츄 선언으로 고위험 고수익 도박을 시도하는 전략이 중요합니다."},
+  {name:"윙스팬: 유럽 확장",min:1,max:5,best:"3-4",weight:2.4,time:40,
+   desc:"윙스팬의 유럽 새 확장팩으로, 라운드 종료 목표 및 보너스 카드를 추가합니다. 라운드 종료 시 모든 플레이어가 점수를 얻는 목표가 추가되어 전략의 깊이가 한층 깊어집니다."},
+  {name:"윙스팬",min:1,max:5,best:"3-4",weight:2.4,time:70,
+   desc:"조류학자가 되어 서식지에 새를 유치하고 먹이와 알을 관리하며 점수를 쌓는 엔진 빌딩 게임입니다. 170종의 실제 새 정보와 아름다운 일러스트, 독특한 새 모양 주사위 타워가 특징이며, 테마와 메커니즘이 완벽하게 조화를 이룬 명작입니다."},
+  {name:"어콰이어",min:2,max:6,best:"4",weight:2.4,time:90,
+   desc:"호텔 체인을 설립하고 합병하며 주식을 거래해 가장 많은 자산을 축적하는 경제 전략 보드게임의 고전입니다. 1962년에 만들어진 게임으로 주식, 합병, 투자의 경제 원리를 직관적으로 경험할 수 있습니다."},
+  {name:"윙스팬: 오세아니아 확장",min:1,max:5,best:"3-4",weight:2.4,time:40,
+   desc:"윙스팬의 오세아니아 확장팩으로 호주·뉴질랜드 새들을 추가합니다. 식품 트랙 리셋 메커니즘과 꿀 먹이 자원이 새로 도입되어 기존 전략에 새로운 변수를 더합니다."},
+  {name:"윙스팬 아시아",min:1,max:6,best:"3-4",weight:2.4,time:40,
+   desc:"아시아 서식 새들로 구성된 윙스팬의 독립 확장판으로 최대 6인까지 플레이 가능합니다. 2인 전용 '듀엣 모드'와 팀 플레이가 추가되어 플레이 방식이 더욱 다양해졌습니다."},
+  {name:"버건디의 성",min:1,max:4,best:"2",weight:3.0,time:120,
+   desc:"중세 프랑스 영주가 되어 주사위로 자신의 영지를 개발하는 타일 배치 전략 게임입니다. 주사위 숫자와 타일 숫자를 맞춰 배치하는 시스템이 독특하며, 촘촘한 엔진 빌딩과 높은 전략적 밀도로 유로 게임 최고작 중 하나로 꼽힙니다."},
+  {name:"데드 오브 윈터",min:2,max:5,best:"4",weight:2.9,time:120,
+   desc:"좀비 아포칼립스 세계에서 생존 집단을 이끄는 반협력 게임입니다. 모두가 공통 목표를 달성해야 하지만 각자 숨겨진 개인 목표가 있고, 배신자가 숨어있을 수도 있어 신뢰와 의심 사이의 긴장감이 핵심입니다."},
+  {name:"푸에르토리코 1897",min:2,max:5,best:"4-5",weight:3.2,time:90,
+   desc:"클래식 푸에르토리코의 리마스터 버전으로, 카리브해 식민지에서 농장을 운영하고 건물을 짓는 역할 선택 게임입니다. 매 라운드 다른 역할을 선택할 수 있으며 선택한 역할에 따라 모든 플레이어가 이익을 얻는 독특한 구조가 깊은 전략을 만듭니다."},
+  {name:"테라포밍 마스",min:1,max:5,best:"3",weight:3.3,time:120,
+   desc:"기업이 되어 화성을 인류가 살 수 있는 환경으로 개조하는 엔진 빌딩 전략 게임입니다. 온도, 산소, 바다를 목표 수치까지 올리는 동안 수백 장의 프로젝트 카드로 독특한 콤보를 만드는 재미가 압도적입니다."},
+  {name:"아그리콜라 15주년 기념판",min:1,max:5,best:"4",weight:3.6,time:150,
+   desc:"중세 농부가 되어 가족을 먹이고 농장을 발전시키는 워커 플레이스먼트 게임의 걸작입니다. 식량 문제를 해결하면서 동시에 농장을 확장해야 하는 극한의 자원 관리가 이 게임을 명작으로 만드는 핵심입니다. 15주년 기념판은 고급 구성물로 제작됐습니다."},
+  {name:"르 아브르",min:1,max:5,best:"2",weight:3.6,time:150,
+   desc:"프랑스 항구 르 아브르를 배경으로 자원을 가공하고 건물을 짓는 경제 전략 게임입니다. 매 라운드 자원이 자동으로 공급되는 시스템과 건물을 구매하거나 임대하는 선택이 복잡한 경제 퍼즐을 만들어냅니다."},
+  {name:"카베르나",min:1,max:7,best:"4",weight:3.7,time:150,
+   desc:"드워프 가족이 동굴을 파고 농장을 개척하는 워커 플레이스먼트 게임입니다. 아그리콜라보다 자유로운 건설과 탐험으로 덜 숨막히는 플레이 경험을 제공하며, 많은 인원까지 지원하는 것이 특징입니다."},
+  {name:"카베르나: 잊힌 종족",min:1,max:5,best:"2-3",weight:3.3,time:120,
+   desc:"카베르나의 독립 확장판으로 새로운 종족과 동굴 타일을 도입합니다. 기존 카베르나보다 플레이 시간이 단축되고 새로운 전략적 선택지가 추가되어 카베르나 팬들에게 신선한 경험을 제공합니다."},
+  {name:"브라스: 버밍엄",min:2,max:4,best:"3-4",weight:3.9,time:120,
+   desc:"영국 산업혁명기 버밍엄에서 기업가로서 산업을 개발하고 네트워크를 구축하는 경제 전략 게임입니다. 운하 시대와 철도 시대 두 챕터로 나뉘며, 치밀한 자원 관리를 요구합니다. 현재 BGG 전체 순위 1위의 명작입니다."},
+  {name:"플립7",min:2,max:8,best:"4-5",weight:1.2,time:20,
+   desc:"카드를 뒤집으며 합산 점수를 7에 가깝게 맞추는 '버스트' 카드 게임입니다. 멈출 타이밍을 잡는 도박적 선택과 함께 상대 카드를 뒤집는 공격 요소가 더해져 매 판 흥미로운 전개가 펼쳐집니다."},
+  {name:"A Carnivore Did It!",min:2,max:5,best:"4",weight:1.4,time:20,
+   desc:"동물원에서 사건이 발생했을 때 다른 동물에게 책임을 떠넘기는 블러핑·추리 카드 게임입니다. 각 동물 카드마다 독특한 능력이 있어 전략적인 선택이 필요하며, 귀여운 동물 일러스트가 유머를 더합니다."},
+  {name:"트러블봇 (TROUBLEBOT)",min:2,max:4,best:"3",weight:2.0,time:30,
+   desc:"로봇이 말썽을 부리는 유쾌한 테마의 카드 게임으로, 상대방에게 문제 카드를 넘기거나 자신의 봇을 제어하는 전략적 판단이 핵심입니다. 귀엽고 밝은 디자인으로 가족 게이머에게 잘 어울립니다."},
+  {name:"파운데이션 매트로폴리스",min:2,max:4,best:"3",weight:2.2,time:60,
+   desc:"Isaac Asimov의 파운데이션 시리즈를 배경으로 거대 도시 트란토를 건설하는 도시 건설 전략 게임입니다. 구역 타일을 배치하고 자원을 관리하며 은하 제국의 수도를 발전시키는 SF 테마가 인상적입니다."},
+];
+
+function wc(w){return w<1.5?'w1':w<2.5?'w2':w<3.5?'w3':w<4.5?'w4':'w5'}
+function wl(w){return w<1.5?'입문':w<2.5?'가벼움':w<3.5?'중간':w<4.5?'어려움':'헤비'}
+function mkd(w){const n=Math.min(5,Math.max(1,Math.round(w)));return Array.from({length:5},(_,i)=>`<div class="dot${i<n?' on':''}"></div>`).join('')}
+function sv(p,s=12){return`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`}
+const iU=sv('<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>');
+const iS=sv('<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>');
+const iC=sv('<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>');
+
+function loadRec(n){try{return JSON.parse(localStorage.getItem('bg_'+n)||'{}')}catch{return{}}}
+function saveRec(n,o){localStorage.setItem('bg_'+n,JSON.stringify(o))}
+function isPlayed(n){return!!loadRec(n).played}
+
+let aW='',aP='',aX='';
+
+function getFiltered(){
+  const q=document.getElementById('search').value.trim().toLowerCase();
+  const s=document.getElementById('sort').value;
+  let list=GAMES.filter(g=>{
+    if(q&&!g.name.toLowerCase().includes(q))return false;
+    if(aW&&String(Math.floor(g.weight))!==aW)return false;
+    if(aP){const n=parseInt(aP);if(n>=9){if(g.max<9)return false}else{if(g.min>n||g.max<n)return false}}
+    if(aX==='played'&&!isPlayed(g.name))return false;
+    if(aX==='unplayed'&&isPlayed(g.name))return false;
+    return true;
+  });
+  if(s==='name')list.sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+  else if(s==='w_asc')list.sort((a,b)=>a.weight-b.weight);
+  else if(s==='w_desc')list.sort((a,b)=>b.weight-a.weight);
+  else if(s==='min_asc')list.sort((a,b)=>a.min-b.min);
+  else if(s==='max_desc')list.sort((a,b)=>b.max-a.max);
+  else if(s==='t_asc')list.sort((a,b)=>a.time-b.time);
+  return list;
+}
+
+function render(){
+  const list=getFiltered();
+  const played=GAMES.filter(g=>isPlayed(g.name)).length;
+  const avgW=list.length?(list.reduce((a,g)=>a+g.weight,0)/list.length).toFixed(2):'—';
+  document.getElementById('s-total').textContent=GAMES.length;
+  document.getElementById('s-show').textContent=list.length;
+  document.getElementById('s-played').textContent=played;
+  document.getElementById('s-avgw').textContent=avgW;
+  document.getElementById('rc').textContent=`${list.length} / ${GAMES.length}개`;
+  const grid=document.getElementById('grid');
+  if(!list.length){grid.innerHTML='<div class="empty">🎲 검색 결과가 없습니다.</div>';return}
+  grid.innerHTML=list.map(g=>{
+    const cls=wc(g.weight);
+    const ps=g.min===g.max?`${g.min}인`:`${g.min}~${g.max}인`;
+    const pl=isPlayed(g.name);
+    return`<div class="card ${cls}${pl?' played':''}" data-name="${g.name}">
+  <div class="played-dot"></div>
+  <div class="cs"></div>
+  <div class="cbody">
+    <div class="ct">
+      <div class="cn">${g.name}</div>
+      <div class="wp"><div class="dots">${mkd(g.weight)}</div>${g.weight.toFixed(1)}</div>
+    </div>
+    <div class="ci">
+      <div class="ic">${iU} ${ps}</div>
+      <div class="ic best">${iS} 베스트 ${g.best}인</div>
+      <div class="ic">${iC} ${g.time}분</div>
+      <div class="ic">${wl(g.weight)}</div>
+    </div>
+  </div>
+</div>`;
+  }).join('');
+}
+
+const ov=document.getElementById('ov');
+let cur=null;
+
+function openModal(g){
+  cur=g;
+  const cls=wc(g.weight);
+  const ps=g.min===g.max?`${g.min}인`:`${g.min}~${g.max}인`;
+  document.getElementById('m-stripe').className=`mstripe ${cls}`;
+  document.getElementById('m-title').textContent=g.name;
+  document.getElementById('m-stats').innerHTML=`
+    <div class="ms2"><div class="ms2-v wv ${cls}">${g.weight.toFixed(1)}</div><div class="ms2-l">BGG 웨이트</div></div>
+    <div class="ms2"><div class="ms2-v">${ps}</div><div class="ms2-l">플레이 인원</div></div>
+    <div class="ms2"><div class="ms2-v">${g.best}인</div><div class="ms2-l">베스트 인원</div></div>
+    <div class="ms2"><div class="ms2-v">${g.time}분</div><div class="ms2-l">플레이 시간</div></div>`;
+  document.getElementById('m-desc').textContent=g.desc||'게임 설명이 없습니다.';
+  const rec=loadRec(g.name);
+  document.getElementById('r-played').checked=!!rec.played;
+  document.getElementById('r-with').value=rec.with||'';
+  document.getElementById('r-ok').classList.remove('show');
+  ov.classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeModal(){ov.classList.remove('open');document.body.style.overflow='';cur=null}
+
+document.getElementById('r-save').addEventListener('click',()=>{
+  if(!cur)return;
+  saveRec(cur.name,{played:document.getElementById('r-played').checked,with:document.getElementById('r-with').value.trim(),saved:Date.now()});
+  const ok=document.getElementById('r-ok');ok.classList.add('show');setTimeout(()=>ok.classList.remove('show'),2000);render();
+});
+document.getElementById('grid').addEventListener('click',e=>{
+  const c=e.target.closest('.card');if(!c)return;
+  const g=GAMES.find(x=>x.name===c.dataset.name);if(g)openModal(g);
+});
+document.getElementById('m-close').addEventListener('click',closeModal);
+ov.addEventListener('click',e=>{if(e.target===ov)closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+document.getElementById('wc').addEventListener('click',e=>{
+  const b=e.target.closest('.chip');if(!b)return;
+  document.querySelectorAll('#wc .chip').forEach(c=>c.classList.remove('active'));
+  b.classList.add('active');aW=b.dataset.w;render();
+});
+document.getElementById('pc').addEventListener('click',e=>{
+  const b=e.target.closest('.chip');if(!b)return;
+  document.querySelectorAll('#pc .chip').forEach(c=>c.classList.remove('active'));
+  b.classList.add('active');aP=b.dataset.p;render();
+});
+document.getElementById('xc').addEventListener('click',e=>{
+  const b=e.target.closest('.chip');if(!b)return;
+  document.querySelectorAll('#xc .chip').forEach(c=>c.classList.remove('active'));
+  b.classList.add('active');aX=b.dataset.x;render();
+});
+document.getElementById('search').addEventListener('input',render);
+document.getElementById('sort').addEventListener('change',render);
+render();
+</script>
+</body>
+</html>
